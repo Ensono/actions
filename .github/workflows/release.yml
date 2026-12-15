@@ -6,11 +6,49 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  set-version:
+  build:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: install PNPM
+        run: npm i -g pnpm@12.29.0 --ignore-scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.x'
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Check Actions integrity
+        run: |
+          pnpm i --frozen-lockfile --ignore-scripts
+          pnpm run build
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "Generated files are out of date; run pnpm run build and commit them"
+            exit 1
+          fi
+      - name: Correctness lint
+        run: pnpm run lint
+      - name: Native source and test type check
+        run: pnpm run typecheck
+      - name: Run Test
+        run: |
+          pnpm run test
+          pnpm run test:merge
+
+      - name: Set up action runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+      - name: Test action runtime
+        run: pnpm run test
+
+  set-version:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0 
     outputs:

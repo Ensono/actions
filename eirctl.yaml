@@ -1,6 +1,6 @@
 contexts:
-  node24:
+  node26:
     container:
-      name: mirror.gcr.io/node:24-trixie
+      name: mirror.gcr.io/node:26-trixie
       pull_timeout: 0
       entrypoint: /usr/bin/env

@@ -1,5 +1,9 @@
 # Security remediation record
 
+## Node 26 and pnpm update (2026-12-14 UTC)
+
+The maintainer requested the latest pnpm version. pnpm 12.29.0 was published on 2026-12-10 at 00:47:55 UTC, so this update is an exception to the five-day policy for pnpm only.
+
 ## TypeScript toolchain migration (2026-10-12 UTC)
 
 The maintainer explicitly requested pnpm 12.11.2 for this change and approved a release-age exception limited to that package-manager version. npm's authoritative registry confirms 12.11.2 is the latest stable release, published 2026-10-09 at 17:35:58.676 UTC, with Node `>=18.*` support (including Node 24). Repository and PR CI pins are aligned on 12.11.2. This does not waive the five-day policy for any other dependency. Host-side installation suppresses lifecycle scripts; dependency execution remains isolated with no network or credentials.
